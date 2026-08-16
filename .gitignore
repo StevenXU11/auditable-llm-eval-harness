@@ -1,0 +1,46 @@
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# Local runtime and generated artifacts
+artifacts/.runtime_deps/
+artifacts/.launcher_tmp/
+artifacts/dashboard/
+artifacts/pdf_scan_cache/
+artifacts/reviews/
+artifacts/tmp*/
+artifacts/test_*/
+artifacts/public_test_*/
+artifacts/runs/*
+!artifacts/runs/portfolio_demo/
+!artifacts/runs/portfolio_demo/**
+
+# User Datasets: retain only public samples and the inbox placeholder
+datasets/*
+!datasets/samples/
+!datasets/samples/**
+!datasets/inbox/
+datasets/inbox/*
+!datasets/inbox/.gitkeep
+
+# Prevent accidental publication of source documents
+*.pdf
+*.doc
+*.docx
+*.zip
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

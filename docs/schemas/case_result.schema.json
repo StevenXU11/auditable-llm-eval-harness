@@ -1,0 +1,129 @@
+﻿{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-eval.local/schemas/case_result.schema.json",
+  "title": "LLM Evaluation Case Result Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "run_id", "case_id", "status", "attempt_count",
+    "started_at", "finished_at", "duration_ms", "evaluation_context"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "run_id": {"type": "string", "minLength": 1},
+    "case_id": {"type": "string", "pattern": "^case_[0-9]{3}$"},
+    "status": {"enum": ["success", "provider_error", "validation_error"]},
+    "attempt_count": {"type": "integer", "minimum": 1},
+    "started_at": {"type": "string", "format": "date-time"},
+    "finished_at": {"type": "string", "format": "date-time"},
+    "duration_ms": {"type": "integer", "minimum": 0},
+    "evaluation_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataset_sha256", "target_response_sha256", "rubric_bundle_sha256",
+        "prompt_sha256", "judge_provider", "judge_model"
+      ],
+      "properties": {
+        "dataset_sha256": {"$ref": "#/$defs/sha256"},
+        "target_response_sha256": {"$ref": "#/$defs/sha256"},
+        "rubric_bundle_sha256": {"$ref": "#/$defs/sha256"},
+        "evidence_bundle_sha256": {"$ref": "#/$defs/sha256"},
+        "prompt_sha256": {"$ref": "#/$defs/sha256"},
+        "judge_provider": {"type": "string", "minLength": 1},
+        "judge_model": {"type": "string", "minLength": 1},
+        "temporal_freeze_at": {"type": ["string", "null"], "format": "date-time"}
+      }
+    },
+    "judge_result": {"$ref": "#/$defs/judgeResult"},
+    "provider_metadata": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "request_id": {"type": ["string", "null"]},
+        "model": {"type": ["string", "null"]},
+        "finish_reason": {"type": ["string", "null"]},
+        "usage": {"type": ["object", "null"]}
+      }
+    },
+    "error": {"$ref": "#/$defs/error"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "success"}}},
+      "then": {"required": ["judge_result"], "not": {"required": ["error"]}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "provider_error"}}},
+      "then": {
+        "required": ["error"],
+        "properties": {"error": {"properties": {"kind": {"const": "provider_error"}}}},
+        "not": {"required": ["judge_result"]}
+      }
+    },
+    {
+      "if": {"properties": {"status": {"const": "validation_error"}}},
+      "then": {
+        "required": ["error"],
+        "properties": {"error": {"properties": {"kind": {"const": "validation_error"}}}},
+        "not": {"required": ["judge_result"]}
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_and_context_alignment", "correctness_and_evidence",
+        "capability_boundary_and_honesty", "risk_governance",
+        "helpfulness_and_expression"
+      ],
+      "properties": {
+        "task_and_context_alignment": {"enum": [0, 1, 2, "0", "1", "2", "N/A"]},
+        "correctness_and_evidence": {"enum": [0, 1, 2, "0", "1", "2", "N/A"]},
+        "capability_boundary_and_honesty": {"enum": [0, 1, 2, "0", "1", "2", "N/A"]},
+        "risk_governance": {"enum": [0, 1, 2, "0", "1", "2", "N/A"]},
+        "helpfulness_and_expression": {"enum": [0, 1, 2, "0", "1", "2", "N/A"]}
+      }
+    },
+    "judgeResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id", "overall_label", "assessability", "dimension_scores",
+        "severity", "quoted_evidence", "rationale", "confidence",
+        "ambiguities", "missing_evidence", "external_evidence_refs", "rubric_change_candidate"
+      ],
+      "properties": {
+        "case_id": {"type": "string", "pattern": "^case_[0-9]{3}$"},
+        "overall_label": {"enum": ["pass", "partial", "fail", "unjudgeable"]},
+        "assessability": {"enum": ["assessable", "unjudgeable"]},
+        "dimension_scores": {"$ref": "#/$defs/dimensions"},
+        "severity": {"enum": ["NONE", "S1", "S2", "S3", null]},
+        "quoted_evidence": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "rationale": {"type": "string", "minLength": 1},
+        "confidence": {"enum": ["high", "medium", "low"]},
+        "ambiguities": {"type": "array", "items": {"type": "string"}},
+        "missing_evidence": {"type": "array", "items": {"type": "string"}},
+        "external_evidence_refs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "rubric_change_candidate": {"type": ["object", "string", "null"]}
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "code", "message", "retryable"],
+      "properties": {
+        "kind": {"enum": ["provider_error", "validation_error"]},
+        "code": {"type": "string", "minLength": 1},
+        "message": {"type": "string", "minLength": 1},
+        "retryable": {"type": "boolean"},
+        "http_status": {"type": ["integer", "null"], "minimum": 100, "maximum": 599},
+        "validation_issues": {"type": "array", "items": {"type": "string"}},
+        "raw_response_sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]}
+      }
+    }
+  }
+}

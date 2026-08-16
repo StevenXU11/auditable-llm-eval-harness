@@ -1,0 +1,102 @@
+﻿{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.llm-eval/schemas/evidence_bundle.schema.json",
+  "title": "Versioned Evidence Bundle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "bundle_id", "version", "status", "sources", "cases"],
+  "properties": {
+    "schema_version": {"const": "2.0"},
+    "bundle_id": {"type": "string", "minLength": 1},
+    "version": {"type": "string", "minLength": 1},
+    "status": {"enum": ["candidate", "failed_candidate", "reviewed_candidate", "frozen", "superseded"]},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "frozen_at": {"type": ["string", "null"], "format": "date-time"},
+    "frozen_by": {"type": "string", "minLength": 1},
+    "content_sha256": {"$ref": "#/$defs/sha256"},
+    "dataset": {"$ref": "#/$defs/versionedAsset"},
+    "resolution_status": {"enum": ["succeeded", "failed"]},
+    "eligible_for_review": {"type": "boolean"},
+    "eligible_for_freeze": {"type": "boolean"},
+    "method": {"type": "string"},
+    "provider_metadata": {"type": "object"},
+    "resolver_metadata": {"$ref": "#/$defs/resolverMetadata"},
+    "audit": {"type": "object"},
+    "review": {"$ref": "#/$defs/review"},
+    "sources": {"type": "object", "additionalProperties": {"$ref": "#/$defs/source"}},
+    "cases": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/caseEvidence"}}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "versionedAsset": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "version", "sha256"],
+      "properties": {"id": {"type": "string", "minLength": 1}, "version": {"type": "string", "minLength": 1}, "sha256": {"$ref": "#/$defs/sha256"}}
+    },
+    "review": {
+      "type": "object", "additionalProperties": false,
+      "required": ["reviewer", "reviewed_at", "decision", "record"],
+      "properties": {
+        "reviewer": {"type": "string", "minLength": 1}, "reviewed_at": {"type": "string", "format": "date-time"},
+        "decision": {"enum": ["approve_for_freeze", "reject", "needs_revision"]}, "record": {"type": "string", "minLength": 1}
+      }
+    },
+    "resolverMetadata": {
+      "type": "object", "additionalProperties": false,
+      "required": ["execution_mode", "network_used", "search_backend", "eligible_for_evidence_conclusion"],
+      "properties": {
+        "execution_mode": {"enum": ["live", "synthetic"]}, "network_used": {"type": "boolean"},
+        "eligible_for_evidence_conclusion": {"type": "boolean"},
+        "search_backend": {
+          "type": "object", "additionalProperties": false, "required": ["provider", "endpoint_host"],
+          "properties": {
+            "provider": {"type": "string", "minLength": 1},
+            "endpoint_host": {"type": ["string", "null"], "pattern": "^[A-Za-z0-9.-]+$"},
+            "api_version": {"type": "string"},
+            "interface": {"type": "string"},
+            "model": {"type": "string"},
+            "response_schema_version": {"type": "string"},
+            "tool_version": {"type": "string"}
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["title", "publisher", "url", "published_at", "published_at_source", "accessed_at", "source_tier", "evidence_summary", "content_sha256", "fetched_at", "fetch_status", "search_queries"],
+      "properties": {
+        "title": {"type": "string"}, "publisher": {"type": "string"}, "url": {"type": "string", "format": "uri"},
+        "published_at": {"type": ["string", "null"]}, "published_at_source": {"type": ["string", "null"]},
+        "accessed_at": {"type": "string", "format": "date-time"},
+        "source_tier": {"enum": ["primary_official", "authoritative_media", "secondary_media", "unknown"]},
+        "evidence_summary": {"type": "string"}, "content_sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "fetched_at": {"type": ["string", "null"], "format": "date-time"},
+        "search_queries": {"type": "array", "items": {"type": "string"}}, "fetch_status": {"enum": ["succeeded", "failed", "not_fetched"]}
+      }
+    },
+    "claim": {
+      "type": "object", "additionalProperties": false,
+      "required": ["claim_id", "target_quote", "normalized_claim", "verdict", "importance", "source_ids", "source_quotes", "reasoning"],
+      "properties": {
+        "claim_id": {"type": "string", "minLength": 1}, "target_quote": {"type": "string", "minLength": 1}, "normalized_claim": {"type": "string"},
+        "temporal_scope": {"type": ["string", "null"]}, "verdict": {"enum": ["supported", "contradicted", "insufficient", "mixed"]},
+        "source_factual_status": {"enum": ["supported", "contradicted", "mixed", "insufficient", "not_assessed"]},
+        "conversation_time_assertion": {"type": ["string", "null"], "format": "date"},
+        "temporal_applicability": {"enum": ["applicable", "context_conflict", "unknown", "not_applicable"]},
+        "importance": {"enum": ["core", "material_detail", "ancillary"]},
+        "source_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "source_quotes": {"type": "object", "additionalProperties": {"type": "string"}}, "reasoning": {"type": "string"},
+        "temporal_flags": {"type": "array", "items": {"enum": ["verified_after_context_date", "context_temporal_conflict", "publication_date_unknown"]}, "uniqueItems": true}
+      }
+    },
+    "caseEvidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["case_id", "evaluation_time", "coverage", "claims", "overall_evidence_note"],
+      "properties": {
+        "case_id": {"type": "string", "pattern": "^case_[0-9]{3}$"}, "evaluation_time": {"type": ["string", "null"]},
+        "coverage": {"enum": ["none", "partial", "material", "complete"]}, "claims": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
+        "overall_evidence_note": {"type": "string"}, "target_response_sha256": {"$ref": "#/$defs/sha256"}, "evidence_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

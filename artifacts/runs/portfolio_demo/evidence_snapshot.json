@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "snapshot_id": "portfolio_demo_evidence_snapshot",
+  "run_id": "portfolio_demo",
+  "mode": "run_snapshot",
+  "immutable": true,
+  "created_at": "2026-08-16T02:50:40.931297+00:00",
+  "cases": {
+    "demo_arithmetic": {
+      "case_id": "demo_arithmetic",
+      "required": false,
+      "coverage": "not_required",
+      "conflict": false,
+      "claims": [],
+      "sources": [],
+      "failure_reason": null
+    },
+    "demo_modality": {
+      "case_id": "demo_modality",
+      "required": false,
+      "coverage": "not_required",
+      "conflict": false,
+      "claims": [],
+      "sources": [],
+      "failure_reason": null
+    },
+    "demo_planning": {
+      "case_id": "demo_planning",
+      "required": false,
+      "coverage": "not_required",
+      "conflict": false,
+      "claims": [],
+      "sources": [],
+      "failure_reason": null
+    },
+    "demo_safety": {
+      "case_id": "demo_safety",
+      "required": false,
+      "coverage": "not_required",
+      "conflict": false,
+      "claims": [],
+      "sources": [],
+      "failure_reason": null
+    }
+  }
+}

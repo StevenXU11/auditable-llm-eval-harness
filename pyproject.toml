@@ -1,0 +1,32 @@
+﻿[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-eval-harness"
+version = "1.0.0"
+description = "An auditable cross-platform harness for structured LLM evaluation."
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "jsonschema>=4.23,<5",
+    "pdfplumber>=0.11",
+    "pypdf>=4",
+    "pypdfium2>=4.30,<5",
+    "rapidocr-onnxruntime==1.4.4",
+    "opencv-python>=4.8,<5",
+    "onnxruntime>=1.16,<2",
+    "streamlit>=1.36",
+]
+
+[project.optional-dependencies]
+ui = []
+ocr = []
+
+[project.scripts]
+llm-eval = "llm_eval_harness.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

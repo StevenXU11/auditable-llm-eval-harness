@@ -1,0 +1,120 @@
+﻿{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-eval.local/schemas/run_manifest.schema.json",
+  "title": "LLM Evaluation Run Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "run_id", "run_status", "created_at", "started_at", "updated_at",
+    "dataset", "rubric_bundle", "judge", "temporal_policy", "artifacts", "counts", "warnings"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "run_id": {"type": "string", "minLength": 1},
+    "run_status": {
+      "enum": ["running", "completed", "completed_with_errors", "failed"]
+    },
+    "created_at": {"$ref": "#/$defs/timestamp"},
+    "started_at": {"$ref": "#/$defs/timestamp"},
+    "updated_at": {"$ref": "#/$defs/timestamp"},
+    "finished_at": {"anyOf": [{"$ref": "#/$defs/timestamp"}, {"type": "null"}]},
+    "resume_of_run_id": {"type": ["string", "null"]},
+    "synthetic_run": {"type": "boolean", "default": false},
+    "dataset": {"$ref": "#/$defs/versionedArtifact"},
+    "rubric_bundle": {"$ref": "#/$defs/versionedArtifact"},
+    "evidence_bundle": {"anyOf": [{"$ref": "#/$defs/evidenceArtifact"}, {"type": "null"}]},
+    "human_reference": {
+      "description": "Optional calibration reference. It is not implied to be adjudicated gold.",
+      "anyOf": [{"$ref": "#/$defs/versionedArtifact"}, {"type": "null"}]
+    },
+    "frozen_asset_registry": {"$ref": "#/$defs/versionedArtifact"},
+    "judge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "model_parameters", "prompt_sha256"],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1},
+        "model": {"type": "string", "minLength": 1},
+        "model_parameters": {"type": "object"},
+        "prompt_version": {"type": ["string", "null"]},
+        "prompt_sha256": {"$ref": "#/$defs/sha256"},
+        "adapter_version": {"type": ["string", "null"]}
+      }
+    },
+    "code": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "package_version": {"type": ["string", "null"]},
+        "git_commit": {"type": ["string", "null"]},
+        "dirty_worktree": {"type": ["boolean", "null"]}
+      }
+    },
+    "temporal_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["freeze_at", "external_network_allowed"],
+      "properties": {
+        "freeze_at": {"$ref": "#/$defs/timestamp"},
+        "external_network_allowed": {"type": "boolean"},
+        "notes": {"type": "string"}
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["results_jsonl"],
+      "properties": {
+        "results_jsonl": {"type": "string", "minLength": 1},
+        "results_sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "calibration_json": {"type": ["string", "null"]},
+        "calibration_sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "report_markdown": {"type": ["string", "null"]},
+        "report_sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "pricing_snapshot": {"type": ["string", "null"]}
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "success", "provider_error", "validation_error", "skipped"],
+      "properties": {
+        "total": {"type": "integer", "minimum": 0},
+        "success": {"type": "integer", "minimum": 0},
+        "provider_error": {"type": "integer", "minimum": 0},
+        "validation_error": {"type": "integer", "minimum": 0},
+        "skipped": {"type": "integer", "minimum": 0}
+      }
+    },
+    "warnings": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "timestamp": {"type": "string", "format": "date-time"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "versionedArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "sha256"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "version": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "path": {"type": ["string", "null"]}
+      }
+    },
+    "evidenceArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "sha256", "input_path_absolute", "selection", "case_sha256"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "version": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "input_path_absolute": {"type": "string", "minLength": 1},
+        "selection": {"enum": ["explicit_cli", "active_manifest"]},
+        "active_manifest": {"type": ["object", "null"]},
+        "case_sha256": {"type": "object", "additionalProperties": {"$ref": "#/$defs/sha256"}}
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+﻿{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-eval.local/schemas/review_record.schema.json",
+  "title": "Append-only Human Review Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "submission_id", "submitted_at", "operator_id", "run_id", "case_id", "automatic_result_sha256", "human_overall_label", "human_rationale", "corrected_rubric_route", "additional_error_tags", "rubric_candidate_text", "review_status"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "submission_id": {"type": "string", "minLength": 1},
+    "submitted_at": {"type": "string", "format": "date-time"},
+    "operator_id": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string", "minLength": 1},
+    "case_id": {"type": "string", "minLength": 1},
+    "automatic_result_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "human_overall_label": {"type": ["string", "null"], "enum": ["pass", "partial", "fail", "unjudgeable", null]},
+    "human_rationale": {"type": "string", "minLength": 1},
+    "corrected_rubric_route": {"type": ["array", "null"], "items": {"type": "string"}},
+    "additional_error_tags": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "rubric_candidate_text": {"type": ["string", "null"]},
+    "review_status": {"enum": ["pending", "in_progress", "resolved", "dismissed"]}
+  }
+}

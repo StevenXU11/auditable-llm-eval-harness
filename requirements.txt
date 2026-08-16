@@ -1,0 +1,8 @@
+jsonschema>=4.23,<5
+pdfplumber>=0.11
+pypdf>=4
+pypdfium2>=4.30,<5
+rapidocr-onnxruntime==1.4.4
+opencv-python>=4.8,<5
+onnxruntime>=1.16,<2
+streamlit>=1.36

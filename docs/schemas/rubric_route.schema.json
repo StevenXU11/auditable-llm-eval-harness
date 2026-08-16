@@ -1,0 +1,63 @@
+﻿{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-eval.local/schemas/rubric_route.schema.json",
+  "title": "Rubric Route",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "case_id", "selected_rubrics", "candidate_categories", "routing_rationale", "routing_confidence", "confidence_threshold", "candidate_new_coverage_gap", "rubric_candidate", "review_reasons"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "case_id": {"type": "string", "minLength": 1},
+    "selected_rubrics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rubric_id", "kind", "version", "sha256"],
+        "properties": {
+          "rubric_id": {"type": "string", "minLength": 1},
+          "kind": {"enum": ["general", "specialist"]},
+          "version": {"type": "string", "minLength": 1},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+        }
+      }
+    },
+    "candidate_categories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rubric_id", "category", "score", "matched_tags", "matched_keywords"],
+        "properties": {
+          "rubric_id": {"type": "string"},
+          "category": {"type": "string"},
+          "score": {"type": "number", "minimum": 0, "maximum": 1},
+          "matched_tags": {"type": "array", "items": {"type": "string"}},
+          "matched_keywords": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "routing_rationale": {"type": "string", "minLength": 1},
+    "routing_confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "confidence_threshold": {"type": "number", "minimum": 0, "maximum": 1},
+    "candidate_new_coverage_gap": {"type": "boolean"},
+    "rubric_candidate": {
+      "anyOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "publishable_in_current_run", "proposed_categories", "reason"],
+          "properties": {
+            "status": {"const": "proposed_for_human_governance"},
+            "publishable_in_current_run": {"const": false},
+            "proposed_categories": {"type": "array", "items": {"type": "string"}},
+            "reason": {"type": "string", "minLength": 1}
+          }
+        }
+      ]
+    },
+    "review_reasons": {"type": "array", "items": {"type": "string"}}
+  }
+}
