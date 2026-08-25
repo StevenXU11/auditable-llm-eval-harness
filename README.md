@@ -1,8 +1,18 @@
 # Auditable LLM Evaluation Harness
 
+**English** | [简体中文](README.zh-CN.md)
+
 An auditable, cross-platform evaluation harness for structured assessment of large language model responses. It supports Dataset ingestion, local PDF OCR, published Rubric routing, DeepSeek-based judging, strict output validation, human review workflows, and an interactive Streamlit dashboard.
 
 > This is a sanitized public portfolio edition. Every bundled Case and cached result is synthetic. The repository is not affiliated with or endorsed by any model provider.
+
+## Dashboard preview
+
+![Dashboard overview](docs/images/dashboard-overview.png)
+
+![Per-Case dimension results](docs/images/dashboard-case-table.png)
+
+The hosted demo uses only the four bundled synthetic Cases. It does not require an API key and does not expose confidential evaluation data.
 
 ## What it demonstrates
 
